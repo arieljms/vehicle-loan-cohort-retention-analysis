@@ -1,0 +1,34 @@
+# Data mentah (Kaggle) dan data hasil olahan: dibuat ulang dari notebook dan skrip
+data/
+dashboard/data/
+dashboard/expected_values.csv
+
+# Output: hanya grafik dan tabel utama yang disimpan di repo
+outputs/*
+!outputs/01_default_per_cabang_funnel.png
+!outputs/02_default_per_cohort_bulanan.png
+!outputs/03_risiko_per_desil.png
+!outputs/03_perbandingan_urutan.png
+!outputs/03_konsentrasi_cabang.png
+!outputs/04_*.png
+!outputs/priority_list_sample100.csv
+
+# Python dan Jupyter
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# File sementara, editor, dan sistem operasi
+*.tmp
+*.log
+~$*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Dokumen kerja
+PRD.md
