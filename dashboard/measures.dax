@@ -1,0 +1,65 @@
+DEFINE
+    MEASURE fact_portofolio[Jumlah Pinjaman] = SUM ( fact_portofolio[pinjaman] )
+    MEASURE fact_portofolio[Jumlah Default] = SUM ( fact_portofolio[default_akun] )
+    MEASURE fact_portofolio[Default Rate] = DIVIDE ( [Jumlah Default], [Jumlah Pinjaman] )
+    MEASURE fact_portofolio[Retensi Cicilan Pertama] =
+        DIVIDE ( [Jumlah Pinjaman] - [Jumlah Default], [Jumlah Pinjaman] )
+    MEASURE fact_portofolio[Jumlah Cohort] = DISTINCTCOUNT ( fact_portofolio[cohort_key] )
+    MEASURE fact_portofolio[Rata-rata LTV] =
+        DIVIDE ( SUM ( fact_portofolio[ltv_x100_total] ), 100 * [Jumlah Pinjaman] )
+    MEASURE fact_portofolio[Early Warning Score] =
+        100 * DIVIDE ( SUM ( fact_portofolio[nilai_berisiko_inr] ), SUM ( fact_portofolio[nilai_terskor_inr] ) )
+    MEASURE fact_portofolio[EWS Indeks] =
+        VAR portofolio =
+            CALCULATE (
+                [Early Warning Score],
+                REMOVEFILTERS ( dim_cabang ),
+                REMOVEFILTERS ( dim_pekerjaan ),
+                REMOVEFILTERS ( dim_band )
+            )
+        RETURN
+            100 * DIVIDE ( [Early Warning Score], portofolio )
+    MEASURE fact_portofolio[Default Aktual per 100 INR] =
+        CALCULATE (
+            100 * DIVIDE ( SUM ( fact_portofolio[nilai_default_inr] ), SUM ( fact_portofolio[nilai_inr] ) ),
+            dim_band[band_key] < 5
+        )
+    MEASURE fact_portofolio[Pinjaman Prioritas] =
+        CALCULATE ( [Jumlah Pinjaman], dim_band[band_key] IN { 1, 2 } )
+    MEASURE fact_portofolio[Default di Daftar] =
+        CALCULATE ( [Default Rate], dim_band[band_key] IN { 1, 2 } )
+    MEASURE fact_portofolio[Nilai Default Tertangkap] =
+        VAR tertangkap =
+            CALCULATE ( SUM ( fact_portofolio[nilai_default_inr] ), dim_band[band_key] IN { 1, 2 } )
+        VAR semua =
+            CALCULATE ( SUM ( fact_portofolio[nilai_default_inr] ), REMOVEFILTERS ( dim_band ), dim_band[band_key] < 5 )
+        RETURN
+            DIVIDE ( tertangkap, semua )
+    MEASURE fact_portofolio[Nilai Berisiko (juta INR)] =
+        IF (
+            SUM ( fact_portofolio[nilai_terskor_inr] ) > 0,
+            DIVIDE ( SUM ( fact_portofolio[nilai_berisiko_inr] ), 1000000 )
+        )
+    MEASURE fact_portofolio[Keterangan EWS] =
+        IF (
+            ISBLANK ( [Early Warning Score] ),
+            "Agustus belum diskor: belum ada riwayat",
+            "Dari tiap 100 INR cair, " & FORMAT ( [Early Warning Score], "0.0" ) & " INR diperkirakan berisiko"
+        )
+
+EVALUATE
+ROW (
+    "Jumlah Pinjaman", [Jumlah Pinjaman],
+    "Jumlah Default", [Jumlah Default],
+    "Default Rate", [Default Rate],
+    "Retensi Cicilan Pertama", [Retensi Cicilan Pertama],
+    "Jumlah Cohort", [Jumlah Cohort],
+    "Rata-rata LTV", [Rata-rata LTV],
+    "Early Warning Score", [Early Warning Score],
+    "EWS Indeks", [EWS Indeks],
+    "Default Aktual per 100 INR", [Default Aktual per 100 INR],
+    "Pinjaman Prioritas", [Pinjaman Prioritas],
+    "Default di Daftar", [Default di Daftar],
+    "Nilai Default Tertangkap", [Nilai Default Tertangkap],
+    "Nilai Berisiko (juta INR)", [Nilai Berisiko (juta INR)]
+)
