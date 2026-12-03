@@ -68,7 +68,7 @@ OJK mencatat **NPF gross perusahaan pembiayaan di Indonesia 2,51% per Desember 2
 
 ## Resume Bullet Point
 
-> Built an end-to-end cohort retention analysis on 233K+ vehicle loan records using Python, SQL, and Power BI; identified the riskiest disbursement cohort (Oct 2018, 23.5% first-EMI default) and proposed a collection prioritization score whose top 10% captured 18.0% of defaulted loan value in an out-of-time test (1.8x lift).
+> Membangun analisis cohort dan retensi pembayaran end-to-end untuk 233.154 pinjaman kendaraan dengan Python, SQL, dan Power BI: menemukan cohort pencairan paling berisiko (Oktober 2018, 23,51% gagal bayar cicilan pertama) dan menyusun skor prioritas collection yang 10% teratasnya menjangkau 18,0% nilai default pada uji out-of-time (lift 1,8x dibanding menghubungi acak).
 
 ## Cara Menjalankan Ulang
 
